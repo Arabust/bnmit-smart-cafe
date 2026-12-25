@@ -63,6 +63,7 @@ public class PageController {
     @GetMapping("/register")
     public String registerForm(Model model) {
         model.addAttribute("form", new StudentRegisterRequest());
+        model.addAttribute("success", false);
         return "register";
     }
 
@@ -71,6 +72,7 @@ public class PageController {
                                  BindingResult result,
                                  Model model) {
         if (result.hasErrors()) {
+            model.addAttribute("success", false);
             return "register";
         }
         try {
@@ -80,6 +82,7 @@ public class PageController {
             model.addAttribute("verificationLink", "/verify-email?token=" + token);
             return "register";
         } catch (BusinessRuleException ex) {
+            model.addAttribute("success", false);
             model.addAttribute("errorMessage", ex.getMessage());
             return "register";
         }

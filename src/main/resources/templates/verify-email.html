@@ -13,7 +13,7 @@
         <h2 class="fw-800" style="color:var(--success); margin:0;">Email Verified!</h2>
         <p class="text-muted mt-2">Your college email <strong th:text="${verifiedEmail}"></strong> is now verified.</p>
     </div>
-    <div th:if="${!verified}">
+    <div th:unless="${verified}">
         <h2 class="fw-800" style="color:var(--danger); margin:0;">Verification Failed</h2>
         <p class="text-muted mt-2" th:text="${errorMessage}"></p>
     </div>

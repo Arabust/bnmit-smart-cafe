@@ -33,6 +33,14 @@ class SecurityAndWebMvcIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.timezone").value("Asia/Kolkata"))
                 .andExpect(jsonPath("$.menus.length()").value(3));
+
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Continue with Gmail")));
+
+        mockMvc.perform(get("/register"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Sign up with Gmail")));
     }
 
     @Test
