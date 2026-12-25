@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — BNMIT Smart Cafe</title>
+    <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/cafe.css}">
+</head>
+<body class="auth-page">
+<div class="auth-card">
+    <div class="text-center mb-3">
+        <a th:href="@{/}" class="d-flex justify-center align-center gap-2 mb-2" style="color:var(--navy-900);">
+            <img th:src="@{/images/logo.svg}" alt="Logo" style="width:46px; height:46px; border-radius:12px;">
+        </a>
+        <h2 class="fw-800" style="color:var(--navy-900); margin:0;">Welcome Back</h2>
+        <p class="small text-muted mt-1">Sign in to BNMIT Smart Cafe with Gmail or your account</p>
+    </div>
+
+    <div th:if="${param.error}" class="alert alert-danger">Invalid email/username or password. Please try again.</div>
+    <div th:if="${param.logout}" class="alert alert-success">You have been signed out safely.</div>
+    <div th:if="${gmailError}" class="alert alert-danger" th:text="${gmailError}"></div>
+
+    <button type="button" class="btn-gmail w-100" onclick="openGmailModal()">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 2.9 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
+        </svg>
+        <span>Continue with Gmail</span>
+        <span class="badge badge-info" style="font-size:0.65rem;">Demo</span>
+    </button>
+
+    <div class="auth-divider"><span>or sign in with password</span></div>
+
+    <form th:action="@{/login}" method="post" id="login-form">
+        <div class="form-group">
+            <label class="form-label" for="username">College Email or Username</label>
+            <input class="form-control" id="username" name="username" type="text" placeholder="arjun@bnmit.in or staff1" required autofocus>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-control" id="password" name="password" type="password" placeholder="Enter password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100 mt-1">Sign In →</button>
+    </form>
+
+    <div class="text-center small mt-3">
+        New student? <a th:href="@{/register}" class="fw-700" style="color:var(--orange-600);">Create Student Account</a>
+        • <a th:href="@{/}">Back to Menu</a>
+    </div>
+
+    <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border);">
+        <div class="small fw-700 text-muted text-center mb-1">Quick-Fill Demo Accounts</div>
+        <button type="button" class="demo-pill-btn" onclick="fillDemo('arjun@bnmit.in','Student@123')">
+            <span><strong>Student:</strong> arjun@bnmit.in</span><span class="badge badge-navy">STUDENT</span>
+        </button>
+        <button type="button" class="demo-pill-btn" onclick="fillDemo('ravi.staff@bnmit.in','Staff@123')">
+            <span><strong>Cafe Staff:</strong> ravi.staff@bnmit.in</span><span class="badge badge-info">STAFF</span>
+        </button>
+        <button type="button" class="demo-pill-btn" onclick="fillDemo('admin@bnmit.in','Admin@123')">
+            <span><strong>Admin:</strong> admin@bnmit.in</span><span class="badge badge-orange">ADMIN</span>
+        </button>
+    </div>
+</div>
+
+<!-- Simulated Google / Gmail Account Picker Modal (Demo Mode) -->
+<div class="modal-backdrop hidden" id="gmail-modal" onclick="if(event.target===this) closeGmailModal()">
+    <div class="modal-box" style="max-width:440px;">
+        <div class="card-header" style="margin-bottom:8px;">
+            <div class="d-flex align-center gap-2">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                    <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 2.9 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
+                </svg>
+                <h3 class="card-title">Choose a Gmail Account</h3>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeGmailModal()">✕</button>
+        </div>
+        <div class="alert alert-info small" style="margin-bottom:12px;">
+            <strong>Demo Mode:</strong> Instant verified Student sign-up / sign-in using any <code>@gmail.com</code> address. No Google password required.
+        </div>
+
+        <div class="mb-2">
+            <button type="button" class="gmail-pick-row" onclick="quickGmail('kavya.bnmit@gmail.com','Kavya Sharma')">
+                <span class="gmail-avatar" style="background:#ea580c;">K</span>
+                <span><strong>Kavya Sharma</strong><small>kavya.bnmit@gmail.com</small></span>
+            </button>
+            <button type="button" class="gmail-pick-row" onclick="quickGmail('rohan.student@gmail.com','Rohan Verma')">
+                <span class="gmail-avatar" style="background:#0f2744;">R</span>
+                <span><strong>Rohan Verma</strong><small>rohan.student@gmail.com</small></span>
+            </button>
+        </div>
+
+        <div class="auth-divider"><span>or use your own Gmail</span></div>
+
+        <form th:action="@{/auth/gmail-demo}" method="post" id="gmail-demo-form">
+            <input type="hidden" name="source" value="/login">
+            <div class="form-group">
+                <label class="form-label" for="gmail-email">Your Gmail Address</label>
+                <input class="form-control" id="gmail-email" name="email" type="email" placeholder="yourname@gmail.com" required pattern="[a-zA-Z0-9._%+\-]+@(gmail|googlemail)\.com">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="gmail-name">Display Name</label>
+                    <input class="form-control" id="gmail-name" name="fullName" type="text" placeholder="Your Name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="gmail-usn">USN (Optional)</label>
+                    <input class="form-control" id="gmail-usn" name="usn" type="text" placeholder="Auto-generated">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-navy w-100">Continue to Student Dashboard →</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function fillDemo(u, p) {
+  document.getElementById('username').value = u;
+  document.getElementById('password').value = p;
+}
+function openGmailModal() {
+  document.getElementById('gmail-modal').classList.remove('hidden');
+}
+function closeGmailModal() {
+  document.getElementById('gmail-modal').classList.add('hidden');
+}
+function quickGmail(email, name) {
+  document.getElementById('gmail-email').value = email;
+  document.getElementById('gmail-name').value = name;
+  document.getElementById('gmail-demo-form').submit();
+}
+</script>
+</body>
+</html>

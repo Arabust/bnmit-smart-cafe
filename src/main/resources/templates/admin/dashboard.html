@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>Admin Console — BNMIT Smart Cafe</title>
+    <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/cafe.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a th:href="@{/}" class="brand">
+            <img th:src="@{/images/logo.svg}" alt="Logo">
+            <span>BNMIT Cafe <small>Admin Console</small></span>
+        </a>
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-section="analytics"><span>Analytics &amp; Sales</span></button>
+            <button class="nav-item" data-section="menus"><span>Menu Schedules</span></button>
+            <button class="nav-item" data-section="items"><span>Food Catalog</span></button>
+            <button class="nav-item" data-section="slots"><span>Pickup Slots</span></button>
+            <button class="nav-item" data-section="orders"><span>All Orders</span></button>
+            <button class="nav-item" data-section="users"><span>Students &amp; Staff</span></button>
+            <button class="nav-item" data-section="tickets"><span>Support Tickets</span></button>
+            <button class="nav-item" data-section="settings"><span>Cafe Settings</span></button>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="small fw-700" th:text="${user.fullName}">Admin</div>
+            <div class="small" style="color:#94a3b8;">Administrator</div>
+            <a th:href="@{/staff/dashboard}" class="btn btn-outline-light btn-sm w-100 mt-2">Open Staff Board</a>
+            <form th:action="@{/logout}" method="post" class="mt-2">
+                <button type="submit" class="btn btn-outline-light btn-sm w-100">Sign Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="d-flex align-center gap-2">
+                <button class="btn btn-outline btn-sm mobile-menu-btn" id="mobile-menu-btn">☰</button>
+                <div>
+                    <div class="fw-800" style="color:var(--navy-900);">BNMIT Smart Cafe Management Console</div>
+                    <div class="small text-muted" id="ist-clock">Loading IST...</div>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="/api/admin/orders/export" class="btn btn-navy btn-sm">Export Orders CSV</a>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <section id="sec-analytics" class="admin-section">
+                <div id="admin-kpis" class="grid-3 mb-4" style="grid-template-columns:repeat(auto-fit,minmax(195px,1fr));"></div>
+                <div class="grid-2 mb-3">
+                    <div class="card">
+                        <h3 class="card-title mb-2">7-Day Revenue Trend</h3>
+                        <div id="chart-daily-trend"></div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title mb-2">Revenue by Menu</h3>
+                        <div id="chart-menu-rev"></div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title mb-2">Most Popular Food Items</h3>
+                        <div id="chart-top-items"></div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title mb-2">Today's Pickup Slot Utilization</h3>
+                        <div id="chart-slot-util"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-menus" class="admin-section hidden">
+                <h2 class="fw-800 mb-3" style="color:var(--navy-900); margin-top:0;">Dynamic Time-Based Menus</h2>
+                <div id="admin-menus-list" class="grid-3"></div>
+            </section>
+
+            <section id="sec-items" class="admin-section hidden">
+                <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+                    <h2 class="fw-800" style="color:var(--navy-900); margin:0;">Food Item Management</h2>
+                    <div class="d-flex gap-2">
+                        <input id="admin-item-search" class="form-control" style="max-width:240px;" placeholder="Search items..." oninput="AdminApp.filterItems()">
+                        <button class="btn btn-primary" onclick="AdminApp.openItemModal()">+ Add Food Item</button>
+                    </div>
+                </div>
+                <div class="card table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Dish Name</th><th>Category</th><th>Menus</th><th>Price</th><th>Prep</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="admin-items-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="sec-slots" class="admin-section hidden">
+                <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+                    <h2 class="fw-800" style="color:var(--navy-900); margin:0;">Pickup Slot &amp; Capacity Management</h2>
+                    <button class="btn btn-primary" onclick="AdminApp.generateSlots()">Generate Slots (Next 3 Days)</button>
+                </div>
+                <div class="card table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Date</th><th>Window</th><th>Menu</th><th>Reserved / Cap</th><th>Order Deadline (IST)</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="admin-slots-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="sec-orders" class="admin-section hidden">
+                <div class="d-flex justify-between align-center mb-3">
+                    <h2 class="fw-800" style="color:var(--navy-900); margin:0;">All Orders Monitor</h2>
+                    <a href="/api/admin/orders/export" class="btn btn-outline btn-sm">Download CSV Report</a>
+                </div>
+                <div class="card table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Token</th><th>Order Code</th><th>Student</th><th>Pickup Slot</th><th>Menu</th><th>Total</th><th>Status</th></tr></thead>
+                        <tbody id="admin-orders-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="sec-users" class="admin-section hidden">
+                <div class="d-flex justify-between align-center mb-3">
+                    <h2 class="fw-800" style="color:var(--navy-900); margin:0;">Students &amp; Staff Accounts</h2>
+                    <button class="btn btn-primary" onclick="AdminApp.openAddStaffModal()">+ Create Staff Account</button>
+                </div>
+                <div class="card table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Name</th><th>Email / Username</th><th>Role</th><th>ID / Details</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="admin-users-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="sec-tickets" class="admin-section hidden">
+                <h2 class="fw-800 mb-3" style="color:var(--navy-900); margin-top:0;">Support Tickets Overview</h2>
+                <div id="admin-tickets-list"></div>
+            </section>
+
+            <section id="sec-settings" class="admin-section hidden">
+                <div class="card" style="max-width:680px;">
+                    <h2 class="card-title mb-3" style="font-size:1.2rem;">Cafe Operating Rules &amp; Settings (IST)</h2>
+                    <form onsubmit="AdminApp.saveSettings(event)">
+                        <div class="grid-2">
+                            <div class="form-group"><label class="form-label">Opening Time (HH:mm)</label><input id="set-open" type="time" class="form-control" required></div>
+                            <div class="form-group"><label class="form-label">Closing Time (HH:mm)</label><input id="set-close" type="time" class="form-control" required></div>
+                        </div>
+                        <div class="grid-3">
+                            <div class="form-group"><label class="form-label">Deadline Before Slot (min)</label><input id="set-deadline" type="number" class="form-control" required></div>
+                            <div class="form-group"><label class="form-label">Cancel Cutoff (min)</label><input id="set-cancel" type="number" class="form-control" required></div>
+                            <div class="form-group"><label class="form-label">Pre-Order Days Ahead</label><input id="set-days" type="number" class="form-control" required></div>
+                        </div>
+                        <div class="form-group"><label class="form-label">Cafe Location</label><input id="set-loc" class="form-control"></div>
+                        <div class="form-group"><label class="form-label">Counter Phone</label><input id="set-phone" class="form-control"></div>
+                        <div class="form-group"><label class="form-label">Live Announcement Banner</label><textarea id="set-ann" class="form-control" rows="2"></textarea></div>
+                        <button type="submit" class="btn btn-primary">Save Settings</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/core.js}"></script>
+<script th:src="@{/js/ws-client.js}"></script>
+<script th:src="@{/js/charts.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

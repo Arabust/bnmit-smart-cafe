@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>Student Dashboard — BNMIT Smart Cafe</title>
+    <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/cafe.css}">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        <a th:href="@{/}" class="brand">
+            <img th:src="@{/images/logo.svg}" alt="Logo">
+            <span>BNMIT Cafe <small>Student Portal</small></span>
+        </a>
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-section="home"><span>Home</span></button>
+            <button class="nav-item" data-section="menu"><span>Menu</span></button>
+            <button class="nav-item" data-section="cart"><span>My Cart</span><span class="nav-badge" id="nav-cart-badge">0</span></button>
+            <button class="nav-item" data-section="orders"><span>My Orders</span><span class="nav-badge" id="nav-orders-badge">0</span></button>
+            <button class="nav-item" data-section="track"><span>Track Order</span></button>
+            <button class="nav-item" data-section="support"><span>Customer Support</span></button>
+            <button class="nav-item" data-section="notifications"><span>Notifications</span><span class="nav-badge" id="nav-notif-badge">0</span></button>
+            <button class="nav-item" data-section="profile"><span>Profile</span></button>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="small fw-700" th:text="${user.fullName}">Student</div>
+            <div class="small" style="color:#94a3b8;" th:text="${user.email}"></div>
+            <form th:action="@{/logout}" method="post" class="mt-2">
+                <button type="submit" class="btn btn-outline-light btn-sm w-100">Sign Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="d-flex align-center gap-2">
+                <button class="btn btn-outline btn-sm mobile-menu-btn" id="mobile-menu-btn">☰</button>
+                <div>
+                    <div class="fw-800" style="color:var(--navy-900);">Welcome, <span th:text="${user.fullName}"></span></div>
+                    <div class="small text-muted" id="ist-clock">Loading IST...</div>
+                </div>
+            </div>
+            <div class="d-flex align-center gap-2 flex-wrap">
+                <span class="small fw-600" id="ws-status"><span class="badge badge-info">Connecting...</span></span>
+                <button class="btn btn-primary btn-sm" onclick="StudentApp.goTo('cart')">Cart (<span id="topbar-cart-count">0</span>)</button>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <section id="sec-home" class="student-section">
+                <div id="home-content"><div class="card text-muted">Loading campus menus...</div></div>
+            </section>
+
+            <section id="sec-menu" class="student-section hidden">
+                <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+                    <h2 class="fw-800" style="color:var(--navy-900); margin:0;">Explore Food Menus</h2>
+                    <input class="form-control" style="max-width:290px;" placeholder="Search dosa, fried rice, samosa..." oninput="StudentApp.onSearch(this.value)">
+                </div>
+                <div id="menu-tabs" class="pill-group mb-2"></div>
+                <div id="menu-status-banner"></div>
+                <div id="category-filters" class="pill-group mb-3"></div>
+                <div id="menu-items-grid" class="grid-auto"></div>
+            </section>
+
+            <section id="sec-cart" class="student-section hidden">
+                <h2 class="fw-800 mb-2" style="color:var(--navy-900); margin-top:0;">My Cart &amp; Pickup Slot Checkout</h2>
+                <div id="cart-menu-hint" class="alert alert-info"></div>
+                <div class="grid-2" style="grid-template-columns: 1.15fr 0.85fr; align-items:start;">
+                    <div id="cart-items-box"></div>
+                    <div class="card">
+                        <h3 class="card-title mb-3">Pickup Slot &amp; Summary</h3>
+                        <div id="cart-summary-box"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-orders" class="student-section hidden">
+                <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+                    <h2 class="fw-800" style="color:var(--navy-900); margin:0;">My Orders</h2>
+                    <div id="order-filter-tabs" class="pill-group"></div>
+                </div>
+                <div id="orders-list-box"></div>
+            </section>
+
+            <section id="sec-track" class="student-section hidden">
+                <div class="d-flex justify-between align-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h2 class="fw-800" style="color:var(--navy-900); margin:0;">Live Order Tracking</h2>
+                        <div class="small text-muted">Updates automatically in real time as kitchen prepares your order.</div>
+                    </div>
+                </div>
+                <div id="track-orders-box"></div>
+            </section>
+
+            <section id="sec-support" class="student-section hidden">
+                <h2 class="fw-800 mb-3" style="color:var(--navy-900); margin-top:0;">Customer Support &amp; Complaints</h2>
+                <div class="grid-2" style="align-items:start;">
+                    <div class="card">
+                        <h3 class="card-title mb-3">Raise a Support Ticket</h3>
+                        <form onsubmit="StudentApp.submitTicket(event)">
+                            <div class="form-group">
+                                <label class="form-label">Related Order (Optional)</label>
+                                <select id="ticket-order-select" class="form-control"></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Issue Category</label>
+                                <select id="ticket-category" class="form-control" required>
+                                    <option value="DELAYED_ORDER">Delayed Order</option>
+                                    <option value="INCORRECT_ITEM">Incorrect Food Item</option>
+                                    <option value="PAYMENT_ISSUE">Payment Issue</option>
+                                    <option value="CANCELLATION_REQUEST">Cancellation Request</option>
+                                    <option value="GENERAL_ENQUIRY">General Enquiry</option>
+                                    <option value="OTHER">Other Complaint</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Subject</label>
+                                <input id="ticket-subject" class="form-control" placeholder="Brief summary of the issue" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Description</label>
+                                <textarea id="ticket-description" class="form-control" rows="4" placeholder="Tell cafe staff how we can help..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Submit Ticket</button>
+                        </form>
+                    </div>
+                    <div>
+                        <h3 class="card-title mb-2">Your Tickets</h3>
+                        <div id="student-tickets-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sec-notifications" class="student-section hidden">
+                <div class="d-flex justify-between align-center mb-3">
+                    <h2 class="fw-800" style="color:var(--navy-900); margin:0;">Notifications</h2>
+                    <button class="btn btn-outline btn-sm" onclick="StudentApp.markAllRead()">Mark All Read</button>
+                </div>
+                <div id="notifications-list"></div>
+            </section>
+
+            <section id="sec-profile" class="student-section hidden">
+                <div class="card" style="max-width:620px;">
+                    <div class="card-header">
+                        <h3 class="card-title">My Student Profile</h3>
+                        <span id="prof-verified-badge"></span>
+                    </div>
+                    <form onsubmit="StudentApp.saveProfile(event)">
+                        <div class="form-group"><label class="form-label">Full Name</label><input id="prof-name" class="form-control" required></div>
+                        <div class="grid-2">
+                            <div class="form-group"><label class="form-label">College Email</label><input id="prof-email" class="form-control" disabled></div>
+                            <div class="form-group"><label class="form-label">USN</label><input id="prof-usn" class="form-control" disabled></div>
+                        </div>
+                        <div class="grid-2">
+                            <div class="form-group"><label class="form-label">Department</label><input id="prof-dept" class="form-control"></div>
+                            <div class="form-group"><label class="form-label">Phone</label><input id="prof-phone" class="form-control"></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/core.js}"></script>
+<script th:src="@{/js/ws-client.js}"></script>
+<script th:src="@{/js/student.js}"></script>
+</body>
+</html>

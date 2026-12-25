@@ -1,0 +1,10 @@
+target/
+data/
+.vercel/
+*.log
+smoke-*
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

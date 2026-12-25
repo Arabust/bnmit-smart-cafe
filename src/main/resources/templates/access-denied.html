@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied — BNMIT Smart Cafe</title>
+    <link rel="stylesheet" th:href="@{/css/cafe.css}">
+</head>
+<body class="auth-page">
+<div class="auth-card text-center">
+    <div class="badge badge-danger mb-2">403 Forbidden</div>
+    <h2 class="fw-800" style="color:var(--navy-900); margin:0;">Access Restricted</h2>
+    <p class="text-muted mt-2">You do not have permission to view this dashboard with your current role.</p>
+    <div class="d-flex justify-center gap-2 mt-3">
+        <a th:href="@{/}" class="btn btn-outline">Home</a>
+        <a th:href="@{/login}" class="btn btn-primary">Switch Account</a>
+    </div>
+</div>
+</body>
+</html>

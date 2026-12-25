@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BNMIT Smart Cafe — Order Smart. Skip the Queue. Save Time.</title>
+    <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/cafe.css}">
+</head>
+<body>
+<div class="announcement-bar" th:if="${announcement != null and !announcement.isBlank()}" th:text="${announcement}"></div>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a th:href="@{/}" class="brand">
+            <img th:src="@{/images/logo.svg}" alt="BNMIT Smart Cafe">
+            <span>BNMIT Smart Cafe <small>B.N.M. Institute of Technology</small></span>
+        </a>
+        <nav class="topbar-nav">
+            <a href="#menus">Menus</a>
+            <a href="#how-it-works">How It Works</a>
+            <span class="small fw-600" style="color:#fed7aa;" id="ist-clock"></span>
+            <a th:if="${currentUser == null}" th:href="@{/login}" class="btn btn-outline-light btn-sm">Sign In</a>
+            <a th:if="${currentUser == null}" th:href="@{/register}" class="btn btn-primary btn-sm">Student Sign Up</a>
+            <a th:if="${currentUser != null and currentUser.role.name() == 'STUDENT'}" th:href="@{/student/dashboard}" class="btn btn-primary btn-sm">Open Dashboard</a>
+            <a th:if="${currentUser != null and currentUser.role.name() == 'STAFF'}" th:href="@{/staff/dashboard}" class="btn btn-primary btn-sm">Staff Console</a>
+            <a th:if="${currentUser != null and currentUser.role.name() == 'ADMIN'}" th:href="@{/admin/dashboard}" class="btn btn-primary btn-sm">Admin Console</a>
+        </nav>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <div class="hero-pill">
+                <span class="pulse-dot"></span>
+                <span th:text="${overview.cafeOpenNow ? 'Cafe Open Now • Accepting Live & Pre-Orders' : 'After Hours • Advance Pre-Orders Open'}"></span>
+            </div>
+            <h1>Order Smart.<br><span>Skip the Queue.</span><br>Save Time.</h1>
+            <p class="lead">
+                Centralized food ordering and pickup slot management for BNMIT Bengaluru.
+                Pre-order Morning South Indian tiffin, Lunch specials (Chinese, North Indian &amp; Simple South Indian),
+                or Always-Available Snacks and collect with your instant QR token.
+            </p>
+            <div class="d-flex gap-2 flex-wrap">
+                <a th:href="@{/register}" class="btn btn-primary btn-lg">Order Now — Free Account</a>
+                <a th:href="@{/login}" class="btn btn-outline-light btn-lg">Demo Login (Student / Staff / Admin)</a>
+            </div>
+            <div class="d-flex gap-4 flex-wrap mt-4 small" style="color:#cbd5e1;">
+                <div><strong style="color:#fff; font-size:1.2rem; display:block;">3</strong>Dynamic Menus</div>
+                <div><strong style="color:#fff; font-size:1.2rem; display:block;">54+</strong>Campus Dishes</div>
+                <div><strong style="color:#fff; font-size:1.2rem; display:block;">QR</strong>Token Verification</div>
+                <div><strong style="color:#fff; font-size:1.2rem; display:block;">Live</strong>WebSocket Tracking</div>
+            </div>
+        </div>
+
+        <div class="hero-card">
+            <div class="d-flex justify-between align-center mb-2">
+                <h3 class="card-title">Today's Dynamic Menu Schedule</h3>
+                <span class="badge badge-navy" th:text="${overview.serverDateDisplay}"></span>
+            </div>
+            <div class="small text-muted mb-2">All timings follow Asia/Kolkata (IST) • Snacks available in every slot</div>
+            <div th:each="m : ${overview.menus}" class="menu-schedule-row">
+                <div>
+                    <div class="fw-700" style="color:var(--navy-900);" th:text="${m.menuName}"></div>
+                    <div class="small text-muted" th:text="${m.subtitle}"></div>
+                    <div class="small fw-600" style="color:var(--navy-700);"
+                         th:text="${m.alwaysAvailable ? 'All Day (' + overview.openingTime + ' – ' + overview.closingTime + ')' : m.startTimeDisplay + ' – ' + m.endTimeDisplay}"></div>
+                </div>
+                <span class="badge"
+                      th:classappend="${m.liveStatus == 'ALWAYS_AVAILABLE' or m.liveStatus == 'ACTIVE' ? 'badge-success' : (m.liveStatus == 'UPCOMING' ? 'badge-warning' : 'badge-navy')}"
+                      th:text="${m.liveStatusLabel}"></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container mt-4" id="how-it-works">
+    <h2 class="text-center fw-800" style="color:var(--navy-900); margin:32px 0 8px;">How BNMIT Smart Cafe Works</h2>
+    <p class="text-center text-muted mb-3">Zero queue guesswork from classroom break to hot pickup.</p>
+    <div class="grid-4">
+        <div class="kpi-card orange"><div class="kpi-label">Step 1</div><div class="fw-800 mt-1" style="font-size:1.1rem; color:var(--navy-900);">Browse Dynamic Menus</div><p class="small text-muted mb-0 mt-1">Explore Morning South Indian, Lunch combos, and Always-Available Snacks.</p></div>
+        <div class="kpi-card"><div class="kpi-label">Step 2</div><div class="fw-800 mt-1" style="font-size:1.1rem; color:var(--navy-900);">Pick a Pickup Slot</div><p class="small text-muted mb-0 mt-1">Choose immediate or advance break-time slots with live capacity bars.</p></div>
+        <div class="kpi-card green"><div class="kpi-label">Step 3</div><div class="fw-800 mt-1" style="font-size:1.1rem; color:var(--navy-900);">Get Instant Token &amp; QR</div><p class="small text-muted mb-0 mt-1">Concurrency-safe unique tokens (M001, L001, S001) generated atomically.</p></div>
+        <div class="kpi-card blue"><div class="kpi-label">Step 4</div><div class="fw-800 mt-1" style="font-size:1.1rem; color:var(--navy-900);">Track &amp; Collect Fast</div><p class="small text-muted mb-0 mt-1">Real-time WebSocket updates alert you the second your order is ready.</p></div>
+    </div>
+</section>
+
+<section class="container mt-4" id="menus">
+    <div class="d-flex justify-between align-center flex-wrap gap-2" style="margin:42px 0 18px;">
+        <div>
+            <h2 class="fw-800" style="color:var(--navy-900); margin:0;">Explore Our Campus Menus</h2>
+            <p class="text-muted small mb-0">Sign in as a student to add items to your cart and reserve pickup slots.</p>
+        </div>
+        <a th:href="@{/login}" class="btn btn-primary btn-sm">Sign In to Order →</a>
+    </div>
+
+    <div th:each="menu : ${overview.menus}" class="card mb-4">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title" style="font-size:1.2rem;">
+                    <span th:text="${menu.menuName}"></span>
+                    <span class="badge badge-navy" th:text="'Token ' + ${menu.tokenPrefix} + 'xxx'"></span>
+                </h3>
+                <div class="small text-muted" th:text="${menu.subtitle}"></div>
+            </div>
+            <div class="d-flex align-center gap-2">
+                <span class="small fw-600 text-muted"
+                      th:text="${menu.alwaysAvailable ? 'All Day • Every Slot' : menu.startTimeDisplay + ' – ' + menu.endTimeDisplay + ' IST'}"></span>
+                <span class="badge"
+                      th:classappend="${menu.liveStatus == 'ALWAYS_AVAILABLE' or menu.liveStatus == 'ACTIVE' ? 'badge-success' : (menu.liveStatus == 'UPCOMING' ? 'badge-warning' : 'badge-navy')}"
+                      th:text="${menu.liveStatusLabel}"></span>
+            </div>
+        </div>
+        <div class="grid-auto">
+            <div th:each="item : ${menu.items}" class="food-card" th:classappend="${!item.availability ? 'unavailable' : ''}">
+                <div class="food-card-img">
+                    <img th:src="${item.imageUrl}" th:alt="${item.name}" loading="lazy">
+                    <div class="food-card-badges">
+                        <span th:if="${menu.alwaysAvailable}" class="badge badge-success">Always Available</span>
+                        <span th:if="${item.featured and !menu.alwaysAvailable and item.availability}" class="badge badge-orange">Popular</span>
+                        <span th:if="${!item.availability}" class="badge badge-danger">Out of Stock</span>
+                    </div>
+                </div>
+                <div class="food-card-body">
+                    <div class="d-flex align-center gap-1">
+                        <span class="badge-veg"></span>
+                        <h4 class="food-card-title" th:text="${item.name}"></h4>
+                    </div>
+                    <div class="small text-muted fw-600 mt-1" th:text="${item.categoryName} + ' • ~' + ${item.prepTimeMinutes} + ' min'"></div>
+                    <p class="food-card-desc" th:text="${item.description}"></p>
+                    <div class="food-card-footer">
+                        <span class="price" th:text="'₹' + ${#numbers.formatDecimal(item.price, 1, 0)}"></span>
+                        <a th:href="@{/login}" class="btn btn-navy btn-sm">Order</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="site-footer">
+    <div class="container d-flex justify-between flex-wrap gap-3">
+        <div>
+            <strong style="color:#fff;">BNMIT Smart Cafe</strong> — Order Smart. Skip the Queue. Save Time.
+            <div class="small mt-1" th:text="${cafeLocation} + ' • ' + ${cafePhone}"></div>
+        </div>
+        <div class="small">Full-Stack Java &amp; Spring Boot Project • B.N.M. Institute of Technology, Bengaluru</div>
+    </div>
+</footer>
+
+<script th:src="@{/js/core.js}"></script>
+<script>CafeCore.startIstClock('ist-clock');</script>
+</body>
+</html>

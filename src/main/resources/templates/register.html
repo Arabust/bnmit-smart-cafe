@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration — BNMIT Smart Cafe</title>
+    <link rel="icon" th:href="@{/images/logo.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/cafe.css}">
+</head>
+<body class="auth-page">
+<div class="auth-card" style="max-width:520px;">
+    <div class="text-center mb-3">
+        <a th:href="@{/}" class="d-flex justify-center mb-2">
+            <img th:src="@{/images/logo.svg}" alt="Logo" style="width:44px; height:44px; border-radius:12px;">
+        </a>
+        <h2 class="fw-800" style="color:var(--navy-900); margin:0;">Student Registration</h2>
+        <p class="small text-muted mt-1">Sign up instantly with Gmail (Demo) or your college email</p>
+    </div>
+
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+    <div th:if="${gmailError}" class="alert alert-danger" th:text="${gmailError}"></div>
+
+    <div th:if="${!success}">
+        <button type="button" class="btn-gmail w-100" onclick="openGmailModal()">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 2.9 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
+            </svg>
+            <span>Sign up with Gmail</span>
+            <span class="badge badge-info" style="font-size:0.65rem;">Demo</span>
+        </button>
+        <div class="auth-divider"><span>or register with password</span></div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success">
+        <strong>Account created successfully!</strong><br>
+        Registered <span th:text="${registeredEmail}"></span>.
+        <div class="mt-2">
+            Demo email verification link:
+            <a th:href="${verificationLink}" class="fw-700" style="color:var(--navy-900); text-decoration:underline;">Verify College Email Now →</a>
+        </div>
+        <div class="mt-2"><a th:href="@{/login}" class="btn btn-navy btn-sm">Proceed to Sign In</a></div>
+    </div>
+
+    <form th:if="${!success}" th:action="@{/register}" th:object="${form}" method="post">
+        <div class="form-group">
+            <label class="form-label" for="fullName">Full Name</label>
+            <input class="form-control" id="fullName" th:field="*{fullName}" placeholder="e.g., Kavya Sharma" required>
+            <div class="form-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label class="form-label" for="usn">Student ID (USN)</label>
+                <input class="form-control" id="usn" th:field="*{usn}" placeholder="1BG24CS099" required>
+                <div class="form-error" th:if="${#fields.hasErrors('usn')}" th:errors="*{usn}"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="department">Department</label>
+                <input class="form-control" id="department" th:field="*{department}" placeholder="CSE / ECE / ISE">
+            </div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label class="form-label" for="email">College Email</label>
+                <input class="form-control" id="email" type="email" th:field="*{email}" placeholder="you@bnmit.in" required>
+                <div class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="phone">Phone (Optional)</label>
+                <input class="form-control" id="phone" th:field="*{phone}" placeholder="98XXXXXXXX">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="password">Password (min 6 characters)</label>
+            <input class="form-control" id="password" type="password" th:field="*{password}" minlength="6" required>
+            <div class="form-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100 mt-1">Create Student Account →</button>
+    </form>
+
+    <div class="text-center small mt-3">
+        Already have an account? <a th:href="@{/login}" class="fw-700" style="color:var(--orange-600);">Sign In</a>
+    </div>
+</div>
+
+<!-- Simulated Gmail Account Picker Modal (Demo Mode) -->
+<div class="modal-backdrop hidden" id="gmail-modal" onclick="if(event.target===this) closeGmailModal()">
+    <div class="modal-box" style="max-width:440px;">
+        <div class="card-header" style="margin-bottom:8px;">
+            <div class="d-flex align-center gap-2">
+                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                    <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.9 2.9 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
+                </svg>
+                <h3 class="card-title">Sign Up with Gmail</h3>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeGmailModal()">✕</button>
+        </div>
+        <div class="alert alert-info small" style="margin-bottom:12px;">
+            <strong>Demo Mode:</strong> Enter any <code>@gmail.com</code> address to create an instantly verified Student demo account.
+        </div>
+        <form th:action="@{/auth/gmail-demo}" method="post" id="gmail-demo-form">
+            <input type="hidden" name="source" value="/register">
+            <div class="form-group">
+                <label class="form-label" for="gmail-email">Your Gmail Address</label>
+                <input class="form-control" id="gmail-email" name="email" type="email" placeholder="yourname@gmail.com" required pattern="[a-zA-Z0-9._%+\-]+@(gmail|googlemail)\.com">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="gmail-name">Full Name</label>
+                    <input class="form-control" id="gmail-name" name="fullName" type="text" placeholder="Your Name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="gmail-usn">USN (Optional)</label>
+                    <input class="form-control" id="gmail-usn" name="usn" type="text" placeholder="Auto-generated">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="gmail-dept">Department (Optional)</label>
+                <input class="form-control" id="gmail-dept" name="department" type="text" placeholder="CSE / ECE / ISE">
+            </div>
+            <button type="submit" class="btn btn-navy w-100">Create Account &amp; Enter Cafe →</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function openGmailModal() { document.getElementById('gmail-modal').classList.remove('hidden'); }
+function closeGmailModal() { document.getElementById('gmail-modal').classList.add('hidden'); }
+</script>
+</body>
+</html>
